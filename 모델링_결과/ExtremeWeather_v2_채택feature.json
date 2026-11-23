@@ -1,0 +1,98 @@
+{
+  "created_by": "08_이상기후_feature_v2_그룹별_추가실험.ipynb",
+  "adopted_groups": [
+    "C"
+  ],
+  "adopted_group_labels": {
+    "C": "비중첩 exposure"
+  },
+  "ewv2_features": [
+    "EWv2_강수누적_8_14일",
+    "EWv2_강수누적_15_30일",
+    "EWv2_강수일수_8_14일",
+    "EWv2_강수일수_15_30일",
+    "EWv2_건조일수_8_14일",
+    "EWv2_건조일수_15_30일"
+  ],
+  "selected_feature_variant": "W+C",
+  "n_features_total": 50,
+  "base_feature_sets": {
+    "Baseline": 20,
+    "Weather": 44
+  },
+  "n_iterations": 300,
+  "iteration_candidates": [
+    100,
+    150,
+    200,
+    300,
+    400,
+    600,
+    800,
+    1200
+  ],
+  "seeds": [
+    2024,
+    7,
+    42,
+    77,
+    3407,
+    100,
+    101,
+    102,
+    103,
+    104
+  ],
+  "adopt_rule": {
+    "mean_delta_mae_below": 0.0,
+    "max_worse_folds": 1,
+    "mean_delta_rmse_max": 0.0
+  },
+  "cv_folds": [
+    [
+      "F1",
+      "2022-01-01",
+      "2022-07-01"
+    ],
+    [
+      "F2",
+      "2022-07-01",
+      "2023-01-01"
+    ],
+    [
+      "F3",
+      "2023-01-01",
+      "2023-07-01"
+    ],
+    [
+      "F4",
+      "2023-07-01",
+      "2024-01-01"
+    ]
+  ],
+  "exposure_check": {
+    "primary_variant": "W+A",
+    "verdict": "확인되지 않음",
+    "rule": "CV 4 fold 중 3개 이상에서 노출일 ΔMAE<0, 합친 노출일 ΔMAE의 95% CI 상한<0, 합친 비노출일 ΔMAE의 95% CI 하한<=0",
+    "folds_improved_on_exposed_days": 2,
+    "criteria_met": {
+      "c1": false,
+      "c2": false,
+      "c3": false
+    },
+    "cv_pooled": {
+      "n_exposed_days": 258,
+      "delta_mae_exposed": 0.7023286935890145,
+      "ci95_exposed": [
+        -4.058949662801499,
+        6.447156282479781
+      ],
+      "delta_mae_unexposed": 5.262890608613867,
+      "ci95_unexposed": [
+        1.703768011892662,
+        8.749163031352282
+      ]
+    }
+  },
+  "note": "그룹 채택은 train 내부 CV만으로 결정했다. 2024는 채택 후 한 번 확인했고 선택에 쓰지 않았다. 2025 test는 사용하지 않았다."
+}
