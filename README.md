@@ -2,6 +2,8 @@
 
 가락시장 배추 가격(KAMIS)과 주산지 7곳의 기상 자료(기상청)를 결합해, 기상과 이상기후 정보가 다음 거래일 배추 가격 예측을 개선하는지 검증한 프로젝트입니다.
 
+가격 feature 생성 로직은 [`src/price_features.py`](src/price_features.py)의 함수로 분리하고 [pytest 테스트](tests/test_price_features.py)로 검증했습니다. 자세한 내용은 [코드 모듈과 테스트](#코드-모듈과-테스트)에 있습니다.
+
 ## 결론
 
 - 가격 이력 feature로 만든 CatBoost 모델은 직전 거래일 가격을 그대로 쓰는 예측(lag-1)보다 2025 test에서 MAE가 약 5% 낮았고, 이 차이는 95% 신뢰구간이 0을 제외했습니다.
@@ -84,6 +86,29 @@
 
 feature 정의는 [`docs/기상_파생변수_정의.md`](docs/기상_파생변수_정의.md)와 [`docs/가격_feature_정의.md`](docs/가격_feature_정의.md)에 정리했습니다.
 
+## 코드 모듈과 테스트
+
+05번 노트북의 feature 생성 로직을 [`src/price_features.py`](src/price_features.py)의 함수로 분리했습니다. 나머지 노트북은 아직 모듈화하지 않았고, 05번 노트북은 기존 코드를 그대로 두었습니다.
+
+| 함수 | 역할 |
+|---|---|
+| `add_calendar_features` | 월, 연중일 sin/cos, 이전 거래일과의 간격 |
+| `add_price_features` | 거래일 기준 lag, rolling 평균·표준편차, 모멘텀 (`shift(1)` 뒤에 rolling) |
+| `add_weather_qc_features` | 기상 변수 4개 중 가장 낮은 coverage와 유효지점비율 |
+| `assign_split` | 연도 기준 train/valid/test 배정 |
+| `build_feature_table` | 위 단계를 이어 05번의 최종 표 생성 |
+
+[`tests/test_price_features.py`](tests/test_price_features.py)의 테스트 8개는 코드 안에서 만든 가짜 데이터를 쓰므로 원자료 없이 실행할 수 있습니다.
+
+- 누수: 당일 이후 가격을 바꿔도 당일까지의 가격 feature가 변하지 않는지 확인
+- 계산: lag, rolling 평균·표준편차, 모멘텀, 거래일 간격, 기상 QC 값을 손으로 계산한 값과 비교
+- 입력 처리: 정렬되지 않은 날짜와 정의되지 않은 연도는 오류 처리, 입력 데이터는 수정하지 않음
+
+```bash
+pip install -r requirements.txt
+python -m pytest -v
+```
+
 ## 폴더 구조
 
 ```
@@ -92,6 +117,9 @@ feature 정의는 [`docs/기상_파생변수_정의.md`](docs/기상_파생변�
 ├── requirements.txt
 ├── docs/                        # feature 정의
 ├── notebooks/                   # 01~10
+├── src/                         # 05번에서 분리한 가격 feature 모듈
+├── tests/                       # 단위 테스트
+├── conftest.py                  # pytest 경로 설정
 ├── figures/                     # README 그림
 ├── 모델링_결과/                  # 06·08·09 결과 요약, 08번 채택 feature(JSON)
 └── 7지역_데이터정리/
